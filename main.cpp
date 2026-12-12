@@ -58,7 +58,6 @@ void printTrace(const string& label, const vector<Process>& p,const vector<int>&
 // Prints the statistics table (finish, turnaround, normalized turnaround, means).
 void printStats(const string& label, const vector<Process>& p,const vector<int>& timeline){
     int n = p.size();
-
     // finish time = (last slot the process ran) + 1
     vector<int> finish(n, 0);
     for (int t = 0; t < (int)timeline.size(); t++)
@@ -80,7 +79,6 @@ void printStats(const string& label, const vector<Process>& p,const vector<int>&
     for (int i = 0; i < n; i++) printf("%3d  |", finish[i]);
 
     printf("-----|\n");
-
     double sumTurn = 0, sumNorm = 0;
     printf("Turnaround |");
     for (int i = 0; i < n; i++) {
