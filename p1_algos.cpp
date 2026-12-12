@@ -46,6 +46,24 @@ int used = 0;// slots of its quantum the current process used
     return timeline;
 }
 
-
-vector<int> runSRT (const vector<Process>& p, int last) { return vector<int>(last, -1); }
+// SRT -> Shortest REmaining time
+vector<int> runSRT (const vector<Process>& p, int last){  
+ int n = p.size();
+ vector<int> timeline(last, -1);
+ vector<int> rem(n);                 
+for (int i = 0; i < n; i++) rem[i] = p[i].serv_prior;
+for (int t = 0; t < last; t++){
+        // finding the process with the shortest remaining time that has arrived and is not finished
+        int best = -1;
+        for (int i = 0; i < n; i++) {
+            if (p[i].arrival <= t && rem[i] > 0 && (best == -1 || rem[i] < rem[best]))
+                best = i;                    
+}
+        if (best != -1) {                  
+            timeline[t] = best;
+            rem[best]--;
+}
+    }
+    return timeline;
+}
 vector<int> runFB1 (const vector<Process>& p, int last) { return vector<int>(last, -1); }
