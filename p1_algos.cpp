@@ -23,7 +23,6 @@ int next = 0; // next process that has not arrived yet
 int cur = -1; // process on the CPU 
 int used = 0;// slots of its quantum the current process used
     for (int t = 0; t < last; t++){
-        // new arrivals join the queue first
         while (next < n && p[next].arrival <= t) ready.push(next++);
         // current process leaves the CPU if it finished or used its quantum, if unfinished it goes to the back
         if (cur != -1 && (rem[cur] == 0 || used == q)){
@@ -36,7 +35,6 @@ int used = 0;// slots of its quantum the current process used
             ready.pop();
             used = 0;
         }
-        // run the current process for this slot
         if (cur != -1) {
             timeline[t] = cur;
             rem[cur]--;
@@ -66,4 +64,32 @@ for (int t = 0; t < last; t++){
     }
     return timeline;
 }
-vector<int> runFB1 (const vector<Process>& p, int last) { return vector<int>(last, -1); }
+vector<int> runFB1 (const vector<Process>& p, int last){ int n = p.size();
+    vector<int> timeline(last, -1);
+    vector<int> rem(n), lvl(n, 0);// lvl is current queue level of each process
+    for (int i = 0; i < n; i++) rem[i] = p[i].serv_prior;
+
+    vector<queue<int> > qs(last + 2); // qs[0] = highest priority
+    int next = 0; 
+    int cur = -1;
+    for (int t = 0; t < last; t++) {
+        while (next < n && p[next].arrival <= t) { lvl[next] = 0; qs[0].push(next++); }
+        // the process that just ran goes back: one level down if anyone else is waiting, otherwise it stays on its level
+        if (cur != -1){
+            if (rem[cur] > 0) {
+                bool othersWaiting = false;
+                for (size_t L = 0; L < qs.size(); L++)
+                    if (!qs[L].empty()) othersWaiting = true;
+                if (othersWaiting) lvl[cur]++;
+                qs[lvl[cur]].push(cur);
+    }
+            cur = -1;
+}
+        // pick the front process of the highest-priority non-empty queue
+        for (size_t L = 0; L < qs.size(); L++) {
+            if (!qs[L].empty()) { cur = qs[L].front(); qs[L].pop(); break; }
+        }
+        if (cur != -1) { timeline[t] = cur; rem[cur]--; }
+}
+    return timeline;
+}
