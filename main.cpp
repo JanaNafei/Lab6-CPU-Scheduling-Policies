@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cstdio>
+#include <queue>
 #include "scheduler.h"
 
 // helper functions
@@ -14,14 +15,14 @@ vector<string> split(const string& s, char d) {
     vector<string> out;
     string item = "";                 
     for (char c : s) {                
-        if (c == d) {                 // hit a separator: the item is finished
+        if (c == d) {   // hit a separator: the item is finished
             out.push_back(item);
-            item = "";                // start a new empty item
+            item = "";  // start a new empty item
         } else {
-            item += c;                // normal character: add it to the item
+            item += c; // normal character: add it to the item
         }
     }
-    out.push_back(item);              // the last item has no separator after it
+    out.push_back(item); // the last item has no separator after it
     return out;
 }
 
@@ -42,10 +43,10 @@ void printTrace(const string& label, const vector<Process>& p,const vector<int>&
         for (int t = 0; t < last; t++) {
             char c = ' ';
             if (timeline[t] == i) {
-                c = '*';                        // running now
+                c = '*';       // running now
                 executed++;
             } else if (t >= p[i].arrival && (aging || executed < p[i].serv_prior)) {
-                c = '.';                        // arrived, not finished, not running: ready
+                c = '.';  // arrived, not finished, not running: ready
             }
             printf("|%c", c);
         }
@@ -99,13 +100,13 @@ void printStats(const string& label, const vector<Process>& p,const vector<int>&
 
 // main : parser + dispatcher
 int main(){
-    string mode= readLine();           // "trace" or "stats"
+    string mode= readLine();        // "trace" or "stats"
     string policyLine= readLine();     // e.g. "1,2-4,3"
-    int last= stoi(readLine());        // number of time slots to simulate
-    int n= stoi(readLine());           // number of processes
+    int last= stoi(readLine());  // number of time slots to simulate
+    int n= stoi(readLine()); // number of processes
     vector<Process> procs;
     for (int i = 0; i < n; i++) {
-        vector<string> f= split(readLine(), ',');   // "B,2,6" -> {"B","2","6"}
+        vector<string> f= split(readLine(), ',');  // "B,2,6" -> {"B","2","6"}
         Process p;
         p.name= f[0][0];
         p.arrival= stoi(f[1]);
