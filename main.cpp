@@ -37,12 +37,12 @@ void printTrace(const string& label, const vector<Process>& p,const vector<int>&
     for (int i = 0; i < 2 * last + 8; i++) printf("-");
     printf("\n");
     // one row per process
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++){
         printf("%-6c", p[i].name);
         int executed = 0;                       
-        for (int t = 0; t < last; t++) {
+        for (int t = 0; t < last; t++){
             char c = ' ';
-            if (timeline[t] == i) {
+            if (timeline[t] == i){
                 c = '*';       // running now
                 executed++;
             } else if (t >= p[i].arrival && (aging || executed < p[i].serv_prior)) {

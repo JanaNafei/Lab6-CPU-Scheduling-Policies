@@ -30,12 +30,12 @@ int used = 0;// slots of its quantum the current process used
             cur = -1;
         }
         // if the CPU is free,take the process at the front of the queue
-        if (cur == -1 && !ready.empty()) {
+        if (cur == -1 && !ready.empty()){
             cur = ready.front();
             ready.pop();
             used = 0;
         }
-        if (cur != -1) {
+        if (cur != -1){
             timeline[t] = cur;
             rem[cur]--;
             used++;
@@ -64,11 +64,11 @@ for (int t = 0; t < last; t++){
     }
     return timeline;
 }
+// FB1 -> Feedback with 1 quantum
 vector<int> runFB1 (const vector<Process>& p, int last){ int n = p.size();
     vector<int> timeline(last, -1);
     vector<int> rem(n), lvl(n, 0);// lvl is current queue level of each process
     for (int i = 0; i < n; i++) rem[i] = p[i].serv_prior;
-
     vector<queue<int> > qs(last + 2); // qs[0] = highest priority
     int next = 0; 
     int cur = -1;
