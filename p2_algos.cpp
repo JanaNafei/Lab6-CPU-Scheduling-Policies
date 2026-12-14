@@ -76,109 +76,61 @@ vector<int> runHRRN (const vector<Process>& p, int last) {
 }
 
 vector<int> runFB2i(const vector<Process>& p, int last) {
-
     int n = p.size();
-
     vector<int> timeline(last, -1);
     vector<int> rem(n);
     vector<int> level(n, 0);
     vector<int> quantumLeft(n, 0);
+    for (int i = 0; i < n; i++) rem[i] = p[i].serv_prior;
 
-    // Initialize remaining service time
-    for(int i = 0; i < n; i++) {
-        rem[i] = p[i].serv_prior;
-    }
-
-    // Create the queues
     vector<queue<int>> queues(last + 2);
-
     int current = -1;
 
-    for(int t = 0; t < last; t++) {
+    // processes that arrive at time 0
+    for (int i = 0; i < n; i++)
+        if (p[i].arrival == 0) queues[0].push(i);
 
-        // Add new arrivals to Q0
-        for(int i = 0; i < n; i++) {
-            if(p[i].arrival == t) {
-                queues[0].push(i);
-            }
-        }
+    for (int t = 0; t < last; t++) {
 
-        // Check if a higher-priority queue has a process
-        if(current != -1) {
-
-            bool higherWaiting = false;
-
-            for(int L = 0; L < level[current]; L++) {
-                if(!queues[L].empty()) {
-                    higherWaiting = true;
-                    break;
-                }
-            }
-
-            // Interrupt current process if needed
-            if(higherWaiting) {
-                queues[level[current]].push(current);
-                current = -1;
-            }
-        }
-
-        // Select from the highest-priority nonempty queue
-        if(current == -1) {
-
-            for(int L = 0; L < (int)queues.size(); L++) {
-
-                if(!queues[L].empty()) {
+        // CPU free: take the front of the highest-priority nonempty queue
+        if (current == -1) {
+            for (int L = 0; L < (int)queues.size(); L++) {
+                if (!queues[L].empty()) {
                     current = queues[L].front();
                     queues[L].pop();
+                    quantumLeft[current] = 1 << level[current];  // 1, 2, 4, 8...
                     break;
                 }
             }
         }
 
-        // Execute current process
-        if(current != -1) {
+        // queue arrivals of time t+1 before the running process is requeued
+        for (int i = 0; i < n; i++)
+            if (p[i].arrival == t + 1) queues[0].push(i);
 
-            // Give it a quantum if it doesn't have one
-            if(quantumLeft[current] == 0) {
-                quantumLeft[current] = 1 << level[current];
-            }
+        if (current == -1) continue;   // idle slot
 
-            timeline[t] = current;
+        timeline[t] = current;
+        rem[current]--;
+        quantumLeft[current]--;
 
-            rem[current]--;
-            quantumLeft[current]--;
-
-            // Check if process finished
-            if(rem[current] == 0) {
-                current = -1;
-            }
-
-            // Check if quantum finished
-            else if(quantumLeft[current] == 0) {
-
-                bool othersWaiting = false;
-
-                for(int L = 0; L < (int)queues.size(); L++) {
-                    if(!queues[L].empty()) {
-                        othersWaiting = true;
-                        break;
-                    }
+        if (rem[current] == 0) {                  // finished
+            current = -1;
+        } else if (quantumLeft[current] == 0) {   // quantum used up
+            bool othersWaiting = false;
+            for (int L = 0; L < (int)queues.size(); L++) {
+                if (!queues[L].empty()) {
+                    othersWaiting = true;
+                    break;
                 }
-
-                // Move down one level if others are waiting
-                if(othersWaiting) {
-                    level[current]++;
-                }
-
-                queues[level[current]].push(current);
-                current = -1;
             }
+            if (othersWaiting) level[current]++;  // demote only if someone waits
+            queues[level[current]].push(current);
+            current = -1;
         }
     }
-
     return timeline;
 }
-
 vector<int> runAging(const vector<Process>& p, int last, int q) {
 
     int n = p.size();

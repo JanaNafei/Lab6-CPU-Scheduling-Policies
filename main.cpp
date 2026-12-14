@@ -62,20 +62,8 @@ void printStats(const string& label, const vector<Process>& p,const vector<int>&
 
     //for aging only: no service time
      if (label == "Aging") {
-        printf("%s\n", label.c_str());
-
-        printf("Process    |");
-        for (int i = 0; i < n; i++) printf("  %c  |", p[i].name);
-
-        printf("\nArrival    |");
-        for (int i = 0; i < n; i++) printf("%3d  |", p[i].arrival);
-
-        printf("\nPriority   |");
-        for (int i = 0; i < n; i++) printf("%3d  |", p[i].serv_prior);
-
-        printf("\nExecuted   |");
-        vector<int> executed(n, 0);
-
+        return;
+     }
     // finish time = (last slot the process ran) + 1
     vector<int> finish(n, 0);
     for (int t = 0; t < (int)timeline.size(); t++)
@@ -113,7 +101,6 @@ void printStats(const string& label, const vector<Process>& p,const vector<int>&
 }
     printf("%5.2f|\n", sumNorm / n);
     printf("\n");   // blank line after every block
-}
 }
 
 // main : parser + dispatcher

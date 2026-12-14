@@ -19,12 +19,12 @@ A C++ program that simulates different CPU scheduling algorithms. It supports bo
 
 ## Compilation
 ```bash
-g++ -std=c++11 main.cpp p1.algo.c p2.algo.cpp -o scheduler
+make
 ```
 
 ## Running
 ```bash
-./scheduler
+./lab6 < input.txt
 ```
 
 The program reads input from standard input.
@@ -48,4 +48,4 @@ C,4,2
 
 ## Output
 - **Trace mode:** Displays a timeline showing when each process runs.
-- **Stats mode:** Displays scheduling statistics. Aging displays its priority and execution information instead.
+- **Stats mode:** Displays finish time, turnaround time and normalized turnaround time for each process, with means. Not supported for Aging (use trace mode).
